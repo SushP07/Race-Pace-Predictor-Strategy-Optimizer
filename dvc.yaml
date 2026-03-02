@@ -1,13 +1,29 @@
 stages:
-  ingestion:
-    cmd: ingestion.track ingestion.sesion -d src/ingestion.py -o 
-      data/raw/telemetry_raw.csv python src/ingestion.py
-    params:
-    - ingestion.year
+  ingest:
+    cmd: python src/ingestion.py
+    deps:
+      - src/ingestion.py
+    outs:
+      - data/raw/telemetry_raw.csv
+  
   preprocess:
     cmd: python src/preprocess.py
     deps:
-    - data/raw/telemetry_raw.csv
-    - src/preprocess.py
+      - data/raw/telemetry_raw.csv
+      - src/preprocess.py
+    params:
+      - preprocess.lag_steps
     outs:
-    - data/processed/telemetry_processed.csv
+      - data/processed/telemetry_processed.csv
+
+  train:
+    cmd: python src/train.py
+    deps:
+      - data/processed/telemetry_processed.csv
+      - src/train.py
+    params:
+      - train
+    outs:
+      - models/rf_model.pkl
+      - models/xgb_model.pkl
+      - models/lstm_model.keras

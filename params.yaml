@@ -1,15 +1,20 @@
+ingestion:
+  year: 2025
+  track: 'Silverstone'
+  session: 'R'
+
 preprocess:
   input_path: data/raw/telemetry_raw.csv
   output_path: data/processed/telemetry_processed.csv
   fuel_start_kg: 100
   total_race_laps: 52
-  lag_steps: 3 # Number of previous laps to look at for forecasting
+  lag_steps: 3  # The model "remembers" the last 3 laps to predict the next
 
 train:
   data: data/processed/telemetry_processed.csv
   test_size: 0.2
   random_state: 42
-  # We now define params for all three algorithms
+  # Each model has its own configuration and save path
   random_forest:
     n_estimators: 100
     max_depth: 10
@@ -20,6 +25,6 @@ train:
     max_depth: 6
     path: models/xgb_model.pkl
   lstm:
-    epochs: 50
+    epochs: 20
     batch_size: 32
-    path: models/lstm_model.h5
+    path: models/lstm_model.keras  # Keras 3 uses .keras extension

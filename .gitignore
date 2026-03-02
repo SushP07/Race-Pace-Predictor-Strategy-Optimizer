@@ -1,0 +1,8 @@
+# Prevent DVC from scanning the virtual environment
+venv/
+.venv/
+
+# Ignore standard system files
+.DS_Store
+.git/
+.dvc/

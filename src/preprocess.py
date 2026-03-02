@@ -1,49 +1,41 @@
 import pandas as pd
-import sys
-import yaml 
+import yaml
 import os
 
-## Load parameters from config file
 params = yaml.safe_load(open("params.yaml"))['preprocess']
 
 def preprocess_data(input_path, output_path):
-    # 1. Load the raw data
     df = pd.read_csv(input_path)
-    
-    # 2. F1-Specific Cleaning
-    # Remove pit laps to avoid skewed timing data
-    df = df[df['PitOutTime'].isna() & df['PitInTime'].isna()]
+    print(f"DEBUG: Loaded {len(df)} raw rows.")
 
-    # 3. Handle Time Conversion
-    # Convert 'LapTime' (timedelta string) to total seconds
+    # Convert Time for calculation
     df['LapTimeSeconds'] = pd.to_timedelta(df['LapTime']).dt.total_seconds()
     
-    # 4. Feature Engineering: Fuel Load Logic
-    fuel_start = params.get('fuel_start_kg', 100)
-    total_laps = params.get('total_race_laps', 52)
-    df['FuelLoad'] = fuel_start * (1 - (df['LapNumber'] / total_laps))
+    # 1. REMOVE PITS (Be careful here)
+    # Let's keep it simple: just remove laps that are clearly pit laps
+    df = df[df['PitOutTime'].isna() & df['PitInTime'].isna()]
+    print(f"DEBUG: {len(df)} rows remain after removing pit laps.")
 
-    # 5. NEW: Lag Features for Forecasting
-    # This creates 'memory' of previous lap times
+    # 2. Add Fuel Load
+    df['FuelLoad'] = params['fuel_start_kg'] * (1 - (df['LapNumber'] / params['total_race_laps']))
+
+    # 3. LAGGING LOGIC
+    # Crucial: Ensure we group by Driver so we don't lag into another driver's times
     lag_steps = params.get('lag_steps', 3)
     for i in range(1, lag_steps + 1):
         df[f'lap_time_lag_{i}'] = df.groupby('Driver')['LapTimeSeconds'].shift(i)
-
-    # 6. Select Features and Drop NaNs created by lagging
-    # We keep Compound (categorical), TyreLife, FuelLoad, and the Lags
-    final_features = ['Driver', 'LapNumber', 'Stint', 'Compound', 'TyreLife', 'FuelLoad'] + \
-                     [f'lap_time_lag_{i}' for i in range(1, lag_steps + 1)] + \
-                     ['LapTimeSeconds']
     
-    df = df[final_features].dropna()
+    print(f"DEBUG: Rows before dropping NaNs: {len(df)}")
+    
+    # 4. FINAL CLEANUP
+    df = df.dropna(subset=['LapTimeSeconds'] + [f'lap_time_lag_{i}' for i in range(1, lag_steps + 1)])
+    print(f"DEBUG: Final rows for training: {len(df)}")
 
-    # 7. Save the data
+    if len(df) == 0:
+        raise ValueError("CRITICAL: Preprocessing resulted in 0 rows. Check filtering logic.")
+
     os.makedirs(os.path.dirname(output_path), exist_ok=True)
-    
-    # We keep headers for our multi-model training script
     df.to_csv(output_path, index=False)
-    print(f"✅ Preprocessing complete with {lag_steps} lag steps. Saved to {output_path}")
 
-## Run the preprocessing function
 if __name__ == "__main__":
     preprocess_data(params['input_path'], params['output_path'])

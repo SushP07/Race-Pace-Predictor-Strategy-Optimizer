@@ -11,107 +11,120 @@ from xgboost import XGBRegressor
 from tensorflow.keras.models import Sequential
 from tensorflow.keras.layers import LSTM, Dense, Dropout
 from sklearn.model_selection import train_test_split, GridSearchCV
-from sklearn.metrics import mean_squared_error, r2_score
+from sklearn.metrics import mean_squared_error
 from sklearn.preprocessing import StandardScaler
-from urllib.parse import urlparse
+from dotenv import load_dotenv
 
-# Set Tracking Credentials
+load_dotenv()
+
+# Credential Setup
 os.environ['MLFLOW_TRACKING_URI'] = 'https://dagshub.com/SushP07/real_time_race_strategy_optimizer.mlflow'
 os.environ['MLFLOW_TRACKING_USERNAME'] = 'SushP07'
-os.environ['MLFLOW_TRACKING_PASSWORD'] = '<>'
+os.environ['MLFLOW_TRACKING_PASSWORD'] = 'ddca1895a60890680a7fc5233de2cdd830829412'
 
-def hyperparameter_tuning(X_train, y_train, model_type, param_grid):
-    """
-    Tuning function adapted from your original structure.
-    Works for RF and XGBoost.
-    """
+def hyperparameter_tuning(X_train, y_train, model_type):
+    """Performs grid search for tree-based models."""
     if model_type == 'rf':
-        base_model = RandomForestRegressor(random_state=42)
-    elif model_type == 'xgb':
-        base_model = XGBRegressor(random_state=42)
-    else:
-        return None
-
-    grid_search = GridSearchCV(estimator=base_model, param_grid=param_grid, cv=3, n_jobs=-1, verbose=2)
-    grid_search.fit(X_train, y_train)
+        model = RandomForestRegressor(random_state=42)
+        grid = {'n_estimators': [50, 100], 'max_depth': [5, 10]}
+    else:  # xgb
+        model = XGBRegressor(random_state=42)
+        grid = {'n_estimators': [100, 200], 'learning_rate': [0.01, 0.1]}
     
-    print(f"Best Hyperparameters for {model_type}: {grid_search.best_params_}")
-    return grid_search
+    gs = GridSearchCV(model, grid, cv=3, n_jobs=-1)
+    gs.fit(X_train, y_train)
+    return gs.best_estimator_
 
-def train_models(data_path, rf_params, xgb_params, lstm_params):
-    # Load and Prepare Data
-    data = pd.read_csv(data_path)
-    data = pd.get_dummies(data, columns=['Compound'])
-    X = data.drop(columns=['Driver', 'LapTimeSeconds'])
-    y = data['LapTimeSeconds']
+def train(data_path, model_paths):
+    # 1. Load Data
+    df = pd.read_csv(data_path)
+    
+    # 2. Encode Categorical Data
+    if 'Compound' in df.columns:
+        df = pd.get_dummies(df, columns=['Compound'])
+    
+    # 3. Clean Features: Keep only numeric and drop constants
+    # This prevents the "Division by Zero" during scaling
+    numeric_df = df.select_dtypes(include=[np.number]).fillna(0)
+    
+    # Drop columns that have the same value in all rows
+    numeric_df = numeric_df.loc[:, (numeric_df != numeric_df.iloc[0]).any()]
+    
+    if 'LapTimeSeconds' not in numeric_df.columns:
+        raise ValueError("Target column 'LapTimeSeconds' missing from numeric features.")
 
+    X = numeric_df.drop(columns=['LapTimeSeconds'])
+    y = numeric_df['LapTimeSeconds']
+
+    print(f"DEBUG: Training on {X.shape[1]} features: {list(X.columns)}")
+
+    # 4. Split Data
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
-    
+
+    # MLflow Setup
     mlflow.set_tracking_uri(os.environ['MLFLOW_TRACKING_URI'])
 
-    # --- 1. RANDOM FOREST STAGE ---
-    with mlflow.start_run(run_name="RandomForest_Regressor"):
-        param_grid = {'n_estimators': [50, 100], 'max_depth': [5, 10]}
-        grid_search = hyperparameter_tuning(X_train, y_train, 'rf', param_grid)
-        best_rf = grid_search.best_estimator_
-        
-        preds = best_rf.predict(X_test)
-        rmse = np.sqrt(mean_squared_error(y_test, preds))
-        
+    # --- 5. Random Forest Run ---
+    with mlflow.start_run(run_name="RF_Baseline"):
+        rf_model = hyperparameter_tuning(X_train, y_train, 'rf')
+        rmse = np.sqrt(mean_squared_error(y_test, rf_model.predict(X_test)))
         mlflow.log_metric("rmse", rmse)
-        mlflow.log_params(grid_search.best_params_)
-        
-        os.makedirs(os.path.dirname(rf_params['path']), exist_ok=True)
-        pickle.dump(best_rf, open(rf_params['path'], 'wb'))
-        mlflow.sklearn.log_model(best_rf, "rf_model")
-        print(f"RF Model Saved. RMSE: {rmse}")
+        mlflow.sklearn.log_model(rf_model, "rf_model")
+        os.makedirs(os.path.dirname(model_paths['rf']), exist_ok=True)
+        pickle.dump(rf_model, open(model_paths['rf'], 'wb'))
+        print(f"✅ RF Baseline Complete. RMSE: {rmse}")
 
-    # --- 2. XGBOOST STAGE ---
-    with mlflow.start_run(run_name="XGBoost_Regressor"):
-        param_grid = {'n_estimators': [100, 200], 'learning_rate': [0.01, 0.1]}
-        grid_search = hyperparameter_tuning(X_train, y_train, 'xgb', param_grid)
-        best_xgb = grid_search.best_estimator_
-        
-        preds = best_xgb.predict(X_test)
-        rmse = np.sqrt(mean_squared_error(y_test, preds))
-        
+    # --- 6. XGBoost Run ---
+    with mlflow.start_run(run_name="XGB_Booster"):
+        xgb_model = hyperparameter_tuning(X_train, y_train, 'xgb')
+        rmse = np.sqrt(mean_squared_error(y_test, xgb_model.predict(X_test)))
         mlflow.log_metric("rmse", rmse)
-        mlflow.log_params(grid_search.best_params_)
-        
-        pickle.dump(best_xgb, open(xgb_params['path'], 'wb'))
-        mlflow.sklearn.log_model(best_xgb, "xgb_model")
-        print(f"XGB Model Saved. RMSE: {rmse}")
+        mlflow.sklearn.log_model(xgb_model, "xgb_model")
+        pickle.dump(xgb_model, open(model_paths['xgb'], 'wb'))
+        print(f"✅ XGB Booster Complete. RMSE: {rmse}")
 
-    # --- 3. LSTM STAGE (Forecasting) ---
+    # --- 7. LSTM Run (Deep Learning Forecasting) ---
     with mlflow.start_run(run_name="LSTM_Forecaster"):
+        # LSTM requires scaling
         scaler = StandardScaler()
-        X_train_scaled = scaler.fit_transform(X_train)
-        X_test_scaled = scaler.transform(X_test)
+        X_train_s = scaler.fit_transform(X_train)
+        X_test_s = scaler.transform(X_test)
         
-        # Reshape for LSTM [samples, time_steps, features]
-        X_train_3d = np.reshape(X_train_scaled, (X_train_scaled.shape[0], 1, X_train_scaled.shape[1]))
-        X_test_3d = np.reshape(X_test_scaled, (X_test_scaled.shape[0], 1, X_test_scaled.shape[1]))
+        # Reshape for LSTM: [samples, time_steps, features]
+        X_train_3d = X_train_s.reshape((X_train_s.shape[0], 1, X_train_s.shape[1]))
+        X_test_3d = X_test_s.reshape((X_test_s.shape[0], 1, X_test_s.shape[1]))
 
         model = Sequential([
-            LSTM(64, input_shape=(1, X_train_scaled.shape[1]), return_sequences=False),
+            Dense(64, activation='relu', input_shape=(1, X_train_s.shape[1])), # Input layer
+            LSTM(64, return_sequences=False),
+            Dropout(0.2),
             Dense(1)
         ])
+        
         model.compile(optimizer='adam', loss='mse')
-        model.fit(X_train_3d, y_train, epochs=lstm_params['epochs'], batch_size=32, verbose=0)
+        model.fit(X_train_3d, y_train, epochs=20, batch_size=32, verbose=0)
         
-        preds = model.predict(X_test_3d)
-        rmse = np.sqrt(mean_squared_error(y_test, preds))
-        
+        # Predict and handle potential NaNs
+        y_pred = model.predict(X_test_3d)
+        if np.isnan(y_pred).any():
+            y_pred = np.nan_to_num(y_pred, nan=np.nanmean(y_train))
+            
+        rmse = np.sqrt(mean_squared_error(y_test, y_pred))
         mlflow.log_metric("rmse", rmse)
-        model.save(lstm_params['path'])
+        
+        # Save model (Note: .keras is preferred for Keras 3)
+        model.save(model_paths['lstm'])
         mlflow.keras.log_model(model, "lstm_model")
-        print(f"LSTM Model Saved. RMSE: {rmse}")
+        print(f"✅ LSTM Forecaster Complete. RMSE: {rmse}")
 
 if __name__ == "__main__":
-    params = yaml.safe_load(open("params.yaml"))
-    train_models(
-        params['train']['data'],
-        params['train']['random_forest'],
-        params['train']['xgboost'],
-        params['train']['lstm']
-    )
+    # Load params
+    params_file = yaml.safe_load(open("params.yaml"))
+    train_params = params_file['train']
+    
+    # Execute
+    train(train_params['data'], {
+        'rf': train_params['random_forest']['path'],
+        'xgb': train_params['xgboost']['path'],
+        'lstm': train_params['lstm']['path']
+    })

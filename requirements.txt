@@ -1,7 +1,20 @@
-mlflow
-scikit-learn
-boto3
-fastf1
-dvc
-dagshub
-dvc-s3
+# Data Fetching & Analysis
+fastf1>=3.4.0
+pandas>=2.2.0
+numpy>=1.26.0
+pyyaml
+python-dotenv
+
+# Machine Learning - Boosting & Trees
+scikit-learn>=1.5.0
+xgboost>=3.2.0
+lightgbm>=4.5.0
+
+# Deep Learning - Real-Time Forecasting
+tensorflow>=2.20.0
+keras>=3.13.0
+
+# MLOps & Tracking
+mlflow>=2.20.0
+dagshub>=0.3.0
+dvc>=3.50.0

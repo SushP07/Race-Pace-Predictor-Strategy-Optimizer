@@ -1,0 +1,76 @@
+schema: '2.0'
+stages:
+  ingest:
+    cmd: python src/ingestion.py
+    deps:
+    - path: src/ingestion.py
+      hash: md5
+      md5: c893d4357ebb684e6cfcd9d2b8f40d8f
+      size: 949
+    outs:
+    - path: data/raw/telemetry_raw.csv
+      hash: md5
+      md5: 6219404b0c266e8e305ebfd9207fa5c4
+      size: 276086
+  preprocess:
+    cmd: python src/preprocess.py
+    deps:
+    - path: data/raw/telemetry_raw.csv
+      hash: md5
+      md5: 6219404b0c266e8e305ebfd9207fa5c4
+      size: 276086
+    - path: src/preprocess.py
+      hash: md5
+      md5: 52395cbfa7e9d5aba7dd97caf4d2708a
+      size: 1584
+    params:
+      params.yaml:
+        preprocess.lag_steps: 3
+    outs:
+    - path: data/processed/telemetry_processed.csv
+      hash: md5
+      md5: d96c33f1e9cef59aebf259449d814918
+      size: 210481
+  train:
+    cmd: python src/train.py
+    deps:
+    - path: data/processed/telemetry_processed.csv
+      hash: md5
+      md5: d96c33f1e9cef59aebf259449d814918
+      size: 210481
+    - path: src/train.py
+      hash: md5
+      md5: c5f4ccecbf29840f4481245a1f85fff6
+      size: 5181
+    params:
+      params.yaml:
+        train:
+          data: data/processed/telemetry_processed.csv
+          test_size: 0.2
+          random_state: 42
+          random_forest:
+            n_estimators: 100
+            max_depth: 10
+            path: models/rf_model.pkl
+          xgboost:
+            n_estimators: 200
+            learning_rate: 0.05
+            max_depth: 6
+            path: models/xgb_model.pkl
+          lstm:
+            epochs: 20
+            batch_size: 32
+            path: models/lstm_model.keras
+    outs:
+    - path: models/lstm_model.keras
+      hash: md5
+      md5: 038563a0f70218c088ecd4d7f93f58d7
+      size: 439807
+    - path: models/rf_model.pkl
+      hash: md5
+      md5: 1a388a2728a7fb80eebc81efb9c7c143
+      size: 1155717
+    - path: models/xgb_model.pkl
+      hash: md5
+      md5: 9dcd0ac17308c33a4c0449abe61d282f
+      size: 551683
