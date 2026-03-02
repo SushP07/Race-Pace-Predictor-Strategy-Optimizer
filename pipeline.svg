@@ -1,62 +1,110 @@
-<svg width="1000" height="500" viewBox="0 0 1000 500" xmlns="http://www.w3.org/2000/svg">
+<svg width="1000" height="600" viewBox="0 0 1000 600" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <g id="rb19-topdown">
-      <rect x="5" y="5" width="40" height="10" rx="1" fill="#1e293b" stroke="#ef4444" stroke-width="1.5"/>
-      <text x="25" y="12" font-family="sans-serif" font-size="6" font-weight="bold" fill="#ef4444" text-anchor="middle">DRS</text>
-      <path d="M 15 15 L 10 40 L 15 80 L 25 90 L 35 80 L 40 40 L 35 15 Z" fill="#0f172a" stroke="#ffffff" stroke-width="1"/>
-      <rect x="0" y="15" width="8" height="15" rx="2" fill="#111827"/>
-      <rect x="42" y="15" width="8" height="15" rx="2" fill="#111827"/>
-      <rect x="5" y="65" width="7" height="12" rx="2" fill="#111827"/>
-      <rect x="38" y="65" width="7" height="12" rx="2" fill="#111827"/>
-      <circle cx="25" cy="50" r="4" fill="#fbbf24"/>
-    </g>
-
-    <filter id="glow">
-      <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
-      <feMerge>
-        <feMergeNode in="coloredBlur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
+    <linearGradient id="balancedGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#fed7aa;stop-opacity:1" /> 
+      <stop offset="100%" style="stop-color:#bfdbfe;stop-opacity:1" /> 
+    </linearGradient>
+    
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#b91c1c" /> 
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1d4ed8" />
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#15803d" />
+    </marker>
   </defs>
 
   <style>
-    text { font-family: 'Segoe UI', Roboto, sans-serif; fill: #f8fafc; }
-    .track-outline { fill: none; stroke: #334155; stroke-width: 40; stroke-linecap: round; stroke-linejoin: round; }
-    .track-center { fill: none; stroke: #475569; stroke-width: 2; stroke-dasharray: 10,10; }
-    .text-track-name { font-size: 24px; font-weight: 900; letter-spacing: 2px; fill: #ef4444; opacity: 0.8; }
-    .telemetry-pulse { stroke: #0ea5e9; stroke-width: 2; fill: none; opacity: 0; animation: pulse 2s infinite; }
+    .text-title { font-family: sans-serif; font-size: 13px; font-weight: 700; fill: #1e293b; text-anchor: middle; }
+    .text-sub { font-family: sans-serif; font-size: 10px; fill: #334155; text-anchor: middle; }
+    .label-tag { font-family: sans-serif; font-size: 10px; font-weight: bold; fill: #ffffff; text-anchor: middle; }
+    .container-title { font-family: sans-serif; font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; fill: #0f172a; text-anchor: middle; }
     
-    @keyframes pulse {
-      0% { transform: scale(1); opacity: 0.8; }
-      100% { transform: scale(1.5); opacity: 0; }
+    .box { width: 170px; height: 85px; rx: 10; stroke-width: 2.5; fill: #ffffff; }
+    
+    .container-local { fill: #f1f5f9; fill-opacity: 0.4; stroke: #b91c1c; stroke-width: 2.5; stroke-dasharray: 8,4; }
+    .container-cloud { fill: #f0fdf4; fill-opacity: 0.4; stroke: #16a34a; stroke-width: 2.5; stroke-dasharray: 8,4; }
+
+    .moving-flow { 
+      fill: none; 
+      stroke-width: 2.5; 
+      stroke-dasharray: 8,6; 
+      animation: dashMove 1s linear infinite; 
+    }
+    
+    @keyframes dashMove { 
+      to { stroke-dashoffset: -28; } 
     }
   </style>
 
-  <rect width="100%" height="100%" fill="#0f172a" rx="20" />
+  <rect width="100%" height="100%" fill="url(#balancedGradient)" rx="15" />
 
-  <g transform="translate(150, 50) scale(1.2)">
-    <path class="track-outline" d="M 100 300 C 50 300 20 250 20 200 C 20 150 100 100 200 100 C 300 100 350 150 350 200 C 350 250 400 300 500 300 C 600 300 650 250 650 200 C 650 100 550 50 450 50 C 350 50 250 100 250 150 L 250 250 C 250 300 200 350 100 350 Z" />
-    <path class="track-center" d="M 100 300 C 50 300 20 250 20 200 C 20 150 100 100 200 100 C 300 100 350 150 350 200 C 350 250 400 300 500 300 C 600 300 650 250 650 200 C 650 100 550 50 450 50 C 350 50 250 100 250 150 L 250 250 C 250 300 200 350 100 350 Z" />
-    
-    <text x="325" y="200" class="text-track-name" text-anchor="middle">SUZUKA</text>
-    <text x="325" y="225" font-size="10" fill="#94a3b8" text-anchor="middle">8 WINS • 5.807 KM</text>
-  </g>
+  <g transform="translate(40, 60)">
+    <rect width="360" height="500" class="container-local" rx="15" />
+    <text x="180" y="25" class="container-title">Local DVC Pipeline Development</text>
 
-  <g transform="translate(250, 380) rotate(-15)">
-    <circle cx="25" cy="50" r="40" class="telemetry-pulse" filter="url(#glow)" />
-    <circle cx="25" cy="50" r="40" class="telemetry-pulse" style="animation-delay: 1s;" filter="url(#glow)" />
-    
-    <use href="#rb19-topdown" x="0" y="0" transform="scale(1.2)"/>
-    
-    <g transform="translate(65, 20)">
-      <text font-size="12" font-weight="bold" fill="#0ea5e9">LIVE TELEMETRY</text>
-      <text y="15" font-size="10" fill="#94a3b8">RPM: 11,450</text>
-      <text y="30" font-size="10" fill="#94a3b8">GEAR: 7</text>
+    <g transform="translate(95, 50)">
+      <rect class="box" stroke="#ef4444" />
+      <rect x="0" y="0" width="55" height="20" rx="5" fill="#ef4444" />
+      <text x="27.5" y="14" class="label-tag">INGEST</text>
+      <text class="text-title" x="85" y="45">FastF1 API</text>
+      <text class="text-sub" x="85" y="65">Silverstone 2025 Data</text>
     </g>
+
+    <g transform="translate(95, 165)">
+      <rect class="box" stroke="#f59e0b" />
+      <rect x="0" y="0" width="75" height="20" rx="5" fill="#f59e0b" />
+      <text x="37.5" y="14" class="label-tag">CLEAN</text>
+      <text class="text-title" x="85" y="45">Lagging &amp; Fuel Decay</text>
+      <text class="text-sub" x="85" y="65">Preprocessing Logic</text>
+    </g>
+
+    <g transform="translate(95, 280)">
+      <rect class="box" stroke="#3b82f6" />
+      <rect x="0" y="0" width="50" height="20" rx="5" fill="#3b82f6" />
+      <text x="25" y="14" class="label-tag">TRAIN</text>
+      <text class="text-title" x="85" y="45">Multi-Model Run</text>
+      <text class="text-sub" x="85" y="65">RF, XGB, LSTM</text>
+    </g>
+
+    <g transform="translate(95, 395)">
+      <rect class="box" stroke="#8b5cf6" />
+      <rect x="0" y="0" width="50" height="20" rx="5" fill="#8b5cf6" />
+      <text x="25" y="14" class="label-tag">EVAL</text>
+      <text class="text-title" x="85" y="45">Metrics Log</text>
+      <text class="text-sub" x="85" y="65">RMSE: ~1.20s</text>
+    </g>
+
+    <path class="moving-flow" stroke="#b91c1c" marker-end="url(#arrow-red)" d="M 180 135 L 180 160" />
+    <path class="moving-flow" stroke="#b91c1c" marker-end="url(#arrow-red)" d="M 180 250 L 180 275" />
+    <path class="moving-flow" stroke="#b91c1c" marker-end="url(#arrow-red)" d="M 180 365 L 180 390" />
   </g>
 
-  <text x="50" y="50" font-size="18" font-weight="bold" fill="#ffffff">REAL_TIME_RACE_STRATEGY_OPTIMIZER</text>
-  <text x="50" y="75" font-size="12" fill="#94a3b8">PHASE 1: LIVE DATA ACQUISITION</text>
+  <g transform="translate(600, 60)">
+    <rect width="360" height="500" class="container-cloud" rx="15" />
+    <text x="180" y="25" class="container-title">DagsHub Remote Storage</text>
 
+    <g transform="translate(95, 100)">
+      <rect class="box" stroke="#10b981" />
+      <rect x="0" y="0" width="60" height="20" rx="5" fill="#10b981" />
+      <text x="30" y="14" class="label-tag">MLFLOW</text>
+      <text class="text-title" x="85" y="45">Experiment Tracking</text>
+      <text class="text-sub" x="85" y="65">Tracking URI Sync</text>
+    </g>
+
+    <g transform="translate(95, 300)">
+      <rect class="box" stroke="#10b981" stroke-width="4" />
+      <rect x="0" y="0" width="60" height="20" rx="5" fill="#10b981" />
+      <text x="30" y="14" class="label-tag">ARTIFACT</text>
+      <text class="text-title" x="85" y="45">Model Storage</text>
+      <text class="text-sub" x="85" y="65">S3-Compatible Remote</text>
+    </g>
+
+    <path class="moving-flow" stroke="#15803d" marker-end="url(#arrow-green)" d="M 180 185 L 180 295" />
+  </g>
+
+  <path class="moving-flow" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-blue)" d="M 400 310 L 595 310" />
+  <text x="500" y="300" class="text-title" fill="#1d4ed8" font-style="italic">dvc repro</text>
 </svg>
