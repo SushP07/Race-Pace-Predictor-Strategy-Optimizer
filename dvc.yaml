@@ -27,3 +27,21 @@ stages:
       - models/rf_model.pkl
       - models/xgb_model.pkl
       - models/lstm_model.keras
+  
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - data/processed/telemetry_processed.csv
+      - src/evaluate.py
+      - models/rf_model.pkl
+      - models/xgb_model.pkl
+      - models/lstm_model.keras
+  visualize:
+    cmd: python src/visualize.py
+    deps:
+      - data/processed/telemetry_processed.csv
+      - src/visualize.py
+      - models/xgb_model.pkl
+    outs:
+      - plots/prediction_accuracy.png
+      - plots/tire_degradation.png

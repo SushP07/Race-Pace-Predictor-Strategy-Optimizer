@@ -28,3 +28,14 @@ train:
     epochs: 20
     batch_size: 32
     path: models/lstm_model.keras  # Keras 3 uses .keras extension
+
+evaluate:
+    cmd: python src/evaluate.py
+    deps:
+      - data/processed/telemetry_processed.csv
+      - src/evaluate.py
+      - models/rf_model.pkl
+      - models/xgb_model.pkl
+      - models/lstm_model.keras
+    # Evaluation doesn't usually have its own "outs" (unless you save a JSON report),
+    # but it depends on the models produced in the previous stage.

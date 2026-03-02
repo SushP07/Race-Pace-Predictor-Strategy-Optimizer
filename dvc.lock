@@ -74,3 +74,50 @@ stages:
       hash: md5
       md5: 9dcd0ac17308c33a4c0449abe61d282f
       size: 551683
+  evaluate:
+    cmd: python src/evaluate.py
+    deps:
+    - path: data/processed/telemetry_processed.csv
+      hash: md5
+      md5: d96c33f1e9cef59aebf259449d814918
+      size: 210481
+    - path: models/lstm_model.keras
+      hash: md5
+      md5: 038563a0f70218c088ecd4d7f93f58d7
+      size: 439807
+    - path: models/rf_model.pkl
+      hash: md5
+      md5: 1a388a2728a7fb80eebc81efb9c7c143
+      size: 1155717
+    - path: models/xgb_model.pkl
+      hash: md5
+      md5: 9dcd0ac17308c33a4c0449abe61d282f
+      size: 551683
+    - path: src/evaluate.py
+      hash: md5
+      md5: 64c8d412d9c74b4767c68375011c58b2
+      size: 3068
+  visualize:
+    cmd: python src/visualize.py
+    deps:
+    - path: data/processed/telemetry_processed.csv
+      hash: md5
+      md5: d96c33f1e9cef59aebf259449d814918
+      size: 210481
+    - path: models/xgb_model.pkl
+      hash: md5
+      md5: 9dcd0ac17308c33a4c0449abe61d282f
+      size: 551683
+    - path: src/visualize.py
+      hash: md5
+      md5: 01b214ed17ae0ac59f9b1b491ef9a0a6
+      size: 2473
+    outs:
+    - path: plots/prediction_accuracy.png
+      hash: md5
+      md5: 2598f3e3e6285ad70111242ecdc002b0
+      size: 40766
+    - path: plots/tire_degradation.png
+      hash: md5
+      md5: 0f610baebd8fb4f7c17018d55731c886
+      size: 85636
