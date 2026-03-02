@@ -1,0 +1,4 @@
+[core]
+    remote = origin
+['remote "origin"']
+    url = https://dagshub.com/SushP07/real_time_race_strategy_optimizer.dvc

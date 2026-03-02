@@ -1,0 +1,25 @@
+preprocess:
+  input_path: data/raw/telemetry_raw.csv
+  output_path: data/processed/telemetry_processed.csv
+  fuel_start_kg: 100
+  total_race_laps: 52
+  lag_steps: 3 # Number of previous laps to look at for forecasting
+
+train:
+  data: data/processed/telemetry_processed.csv
+  test_size: 0.2
+  random_state: 42
+  # We now define params for all three algorithms
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+    path: models/rf_model.pkl
+  xgboost:
+    n_estimators: 200
+    learning_rate: 0.05
+    max_depth: 6
+    path: models/xgb_model.pkl
+  lstm:
+    epochs: 50
+    batch_size: 32
+    path: models/lstm_model.h5

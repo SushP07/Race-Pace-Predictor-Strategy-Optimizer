@@ -1,0 +1,7 @@
+mlflow
+scikit-learn
+boto3
+fastf1
+dvc
+dagshub
+dvc-s3

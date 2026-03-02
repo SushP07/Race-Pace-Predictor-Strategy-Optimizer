@@ -1,0 +1,13 @@
+stages:
+  ingestion:
+    cmd: ingestion.track ingestion.sesion -d src/ingestion.py -o 
+      data/raw/telemetry_raw.csv python src/ingestion.py
+    params:
+    - ingestion.year
+  preprocess:
+    cmd: python src/preprocess.py
+    deps:
+    - data/raw/telemetry_raw.csv
+    - src/preprocess.py
+    outs:
+    - data/processed/telemetry_processed.csv
