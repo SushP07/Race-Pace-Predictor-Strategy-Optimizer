@@ -3,7 +3,7 @@
 This project implements a professional MLOps pipeline to predict Formula 1 lap times using high-fidelity telemetry. By leveraging **DVC** for data versioning and **MLflow** for experiment tracking, we compare traditional Machine Learning (Random Forest, XGBoost) with Deep Learning (LSTM) to find the most accurate "Pit Wall" assistant.
 
 ## 🏗️ Project Architecture
-![Architecture](pipeline.html)
+![Pipeline Preview](f1_pipeline_preview.gif)
 
 ## 1. Setup and Installation
 ```bash

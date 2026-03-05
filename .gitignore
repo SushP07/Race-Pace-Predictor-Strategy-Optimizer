@@ -1,6 +1,7 @@
 # Prevent DVC from scanning the virtual environment
 venv/
 .venv/
+videos
 
 # Ignore standard system files
 .DS_Store
